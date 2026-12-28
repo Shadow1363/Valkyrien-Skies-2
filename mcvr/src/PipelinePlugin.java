@@ -21,6 +21,31 @@ public final class PipelinePlugin implements IMixinConfigPlugin {
     // Route only the missing-Krunch exception from that one call to the same
     // handler. Never construct a fake pool or swallow unrelated world errors.
     public void preApply(String name, ClassNode node, String mixin, IMixinInfo info) {
+        // The asynchronous simulation still queries and submits to the
+        // Krunch pool when no pool exists. Complete just that coroutine
+        // normally, preserving the surrounding VS tick and shutdown path.
+        if (mixin.endsWith(".PhysicsTick")) {
+            if (!node.name.equals(CORE+"FN$d")) throw new IllegalStateException(name);
+            String pool="org/valkyrienskies/physics_api_krunch/KrunchNativePhysicsThreadPoolReference";
+            for (MethodNode method : node.methods) {
+                if (!method.name.equals("invokeSuspend") || !method.desc.equals("(Ljava/lang/Object;)Ljava/lang/Object;")) continue;
+                for (AbstractInsnNode op : method.instructions) {
+                    if (!(op instanceof MethodInsnNode call) || !call.owner.equals(pool)
+                        || !call.name.equals("a") || !call.desc.equals("()I")) continue;
+                    LabelNode available=new LabelNode();
+                    InsnList guard=new InsnList();
+                    guard.add(new InsnNode(Opcodes.DUP));
+                    guard.add(new JumpInsnNode(Opcodes.IFNONNULL,available));
+                    guard.add(new InsnNode(Opcodes.POP));
+                    guard.add(new FieldInsnNode(Opcodes.GETSTATIC,"kotlin/Unit","INSTANCE","Lkotlin/Unit;"));
+                    guard.add(new InsnNode(Opcodes.ARETURN));
+                    guard.add(available);
+                    method.instructions.insertBefore(call,guard);
+                    return;
+                }
+            }
+            throw new IllegalStateException("Unrecognized VS tick");
+        }
         // VS 2.4.11 ships a dummy allocator whose only method throws
         // NotImplementedError. Its dummy registry accepts the companion
         // empty HB object without reading native memory.

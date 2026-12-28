@@ -37,7 +37,14 @@ The missing Krunch thread pool throws before the default fallback begins.
 The plugin routes just that missing-library exception to the existing handler
 and supplies the empty VS buffer for the dummy allocator. This does not
 implement local ship simulation. The probe now adds an empty dimension, runs
-five ticks and serializes and restores the ship pipeline. Look for "PASS restored".
+40 ticks with the simulation loop enabled and serializes and restores the ship pipeline. Look for "PASS restored".
 
 The build uses ASM and ASM Tree 9.10.1 from the Gradle cache. Set MCVR_ASM_CP
 to the two JAR paths separated by a colon for other layouts.
+
+## Active fallback loop, preview 3
+
+On local world entry VS can still submit native work after selecting dummy
+physics. Skip the native submission coroutine only if its Krunch pool is absent.
+The probe checks that the loop is advancing. Its log must also contain no
+VS PHYSICS THREAD CRASHED lines. A live fallback loop does not simulate ships.

@@ -1,4 +1,4 @@
 {
   "required":true, "minVersion":"0.8", "compatibilityLevel":"JAVA_17",
-  "package":"org.valkyrienskies.mcvr", "plugin":"org.valkyrienskies.mcvr.PipelinePlugin", "client":["FallbackBuffer","Pipeline","RemotePhysics","LocalDiagnostics"]
+  "package":"org.valkyrienskies.mcvr", "plugin":"org.valkyrienskies.mcvr.PipelinePlugin", "client":["PhysicsTick","FallbackBuffer","Pipeline","RemotePhysics","LocalDiagnostics"]
 }

@@ -28,13 +28,16 @@ public class Probe implements net.fabricmc.loader.api.entrypoint.PreLaunchEntryp
    var gravity=Class.forName("org.joml.Vector3d").getConstructor(double.class,double.class,double.class).newInstance(0d,-10d,0d);
    h.getMethod("addDimension",String.class,range,vec,double.class,double.class).invoke(world,"minecraft:dimension:minecraft:overworld",range.getConstructor(int.class,int.class).newInstance(-64,319),gravity,63d,962d);
    System.out.println("PASS dimension");
-   for(int tick=0;tick<5;tick++){
+   pipeline.getClass().getMethod("setArePhysicsRunning",boolean.class).invoke(pipeline,true);
+   for(int tick=0;tick<40;tick++){
     pipeline.getClass().getMethod("preTickGame").invoke(pipeline);
     Class.forName("org.valkyrienskies.core.internal.world.VsiServerShipWorld").getMethod("setExecutedChunkWatchTasks",Iterable.class,Iterable.class).invoke(world,java.util.List.of(),java.util.List.of());
     pipeline.getClass().getMethod("postTickGame").invoke(pipeline);
     Thread.sleep(50);
    }
-   System.out.println("PASS ticks");
+   double tps=((Number)pipeline.getClass().getMethod("computePhysTps").invoke(pipeline)).doubleValue();
+   if(!(tps>0))throw new AssertionError("Inactive VS physics loop");
+   System.out.println("PASS active fallback ticks "+tps);
    byte[] bytes=(byte[])api.getMethod("serializePipeline",Class.forName("org.valkyrienskies.core.internal.world.VsiPipeline")).invoke(core,pipeline);
    System.out.println("PASS saved "+bytes.length);
    api.getMethod("newPipeline",byte[].class).invoke(core,bytes);
