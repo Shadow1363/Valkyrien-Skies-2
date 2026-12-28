@@ -1,0 +1,1 @@
+{"schemaVersion":1,"id":"mcvr_smoke","version":"1.0.0","name":"MCVR startup test","entrypoints":{"preLaunch":["mcvr.smoke.Probe"]}}
