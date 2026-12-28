@@ -30,3 +30,14 @@ The probe cannot establish multiplayer or local physics support.
 
 Upstream credits and license are in the repository root. MCVR modifications
 are distributed under LGPL-3.0-only. This is an independent fork.
+
+## Local world startup, preview 2
+
+The missing Krunch thread pool throws before the default fallback begins.
+The plugin routes just that missing-library exception to the existing handler
+and supplies the empty VS buffer for the dummy allocator. This does not
+implement local ship simulation. The probe now adds an empty dimension, runs
+five ticks and serializes and restores the ship pipeline. Look for "PASS restored".
+
+The build uses ASM and ASM Tree 9.10.1 from the Gradle cache. Set MCVR_ASM_CP
+to the two JAR paths separated by a colon for other layouts.
